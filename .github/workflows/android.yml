@@ -1,0 +1,48 @@
+```yaml
+name: Android APK Build
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Code डाउनलोड करें
+        uses: actions/checkout@v4
+
+      - name: Node.js सेट करें
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Java 17 सेट करें
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Dependencies install करें
+        run: npm install
+
+      - name: Android project बनाएँ
+        run: npx cap add android
+
+      - name: Web code को Android में sync करें
+        run: npx cap sync android
+
+      - name: Debug APK बनाएँ
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: APK upload करें
+        uses: actions/upload-artifact@v4
+        with:
+          name: Wishora-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+```
